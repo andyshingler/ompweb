@@ -1635,6 +1635,8 @@
   "settingsConfig.providerUsageDesc": "在側邊欄中的「設定」上方顯示供應商用量。",
   "settingsConfig.chatFontSize": "聊天字型大小",
   "settingsConfig.chatFontSizeDesc": "調整對話訊息、程式碼區塊與 Markdown 輸出的文字大小。",
+  "settingsConfig.userPromptCollapsedLines": "收合使用者輸入行數",
+  "settingsConfig.userPromptCollapsedLinesDesc": "送出的文字提示在收合至「顯示完整輸入」前顯示的行數。預設為 1 行。",
   "settingsConfig.fontSizeSmall": "小 (13px)",
   "settingsConfig.fontSizeMedium": "中 (14px - 預設值)",
   "settingsConfig.fontSizeLarge": "大 (16px)",

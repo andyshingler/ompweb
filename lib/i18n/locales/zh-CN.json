@@ -1590,6 +1590,8 @@
   "settingsConfig.providerUsageDesc": "在侧边栏（“设置”上方）显示提供商用量。",
   "settingsConfig.chatFontSize": "聊天字体大小",
   "settingsConfig.chatFontSizeDesc": "调整对话消息、代码块与 Markdown 输出的文字大小。",
+  "settingsConfig.userPromptCollapsedLines": "折叠用户输入行数",
+  "settingsConfig.userPromptCollapsedLinesDesc": "已发送的文字提示在折叠到“显示完整输入”之前显示的行数。默认为 1 行。",
   "settingsConfig.fontSizeSmall": "小 (13px)",
   "settingsConfig.fontSizeMedium": "标准 (14px - 默认)",
   "settingsConfig.fontSizeLarge": "大 (16px)",
