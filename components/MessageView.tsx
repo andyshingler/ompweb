@@ -210,6 +210,11 @@ function formatTime(ts: number | undefined, locale: Locale): string | null {
   return `${date} ${time}`;
 }
 
+/** Full date and time with seconds, for hover tooltips over timestamps. */
+function formatFullTime(ts: number | undefined, locale: Locale): string | undefined {
+  return ts ? new Date(ts).toLocaleString(locale) : undefined;
+}
+
 export function haveSameRelevantToolResults(
   message: AgentMessage,
   previous: Map<string, ToolResultMessage> | undefined,
@@ -555,7 +560,7 @@ function UserMessageView({ message, cwd, onOpenFile, sessionId, entryId, onFork,
               {canFork && <ForkSessionButton entryId={entryId!} editPrompt onFork={onFork!} forking={forking} forkDisabled={forkDisabled || editing || editDisabled} />}
             </div>
           )}
-          {time && <span style={{ fontSize: 10, color: "var(--text-dim)" }}>{time}</span>}
+          {time && <span title={formatFullTime(message.timestamp, locale)} style={{ fontSize: 10, color: "var(--text-dim)" }}>{time}</span>}
           </div>
       </div>
     </div>
@@ -686,7 +691,7 @@ export function HeldMessageView({ held, hostLabel, onDelete, onRetry, onReveal }
               onConfirm={() => { setConfirmingDelete(false); onDelete!(held.id); }}
             />
           </>}
-          {time && <span style={{ fontSize: 10, color: "var(--text-dim)" }}>{time}</span>}
+          {time && <span title={formatFullTime(held.createdAt, locale)} style={{ fontSize: 10, color: "var(--text-dim)" }}>{time}</span>}
         </div>
       </div>
     </div>
@@ -996,7 +1001,7 @@ function AssistantMessageView({
             )}
             {canFork && <ForkSessionButton entryId={forkEntryId!} editPrompt={forkEditsPrompt} clone={forkClonesSession} onFork={onFork!} forking={forking} forkDisabled={forkDisabled} />}
           </div>
-          {time && <span style={{ fontSize: 10, color: "var(--text-dim)", marginLeft: "auto" }}>{time}</span>}
+          {time && <span title={formatFullTime(message.timestamp, locale)} style={{ fontSize: 10, color: "var(--text-dim)", marginLeft: "auto" }}>{time}</span>}
         </div>
       )}
     </div>
@@ -1519,7 +1524,7 @@ function CompactionMessageView({ message, sessionId }: { message: CustomMessage;
       <div style={{ border: "1px solid var(--border)", borderRadius: 8, overflow: "hidden", background: "var(--bg)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderBottom: "1px solid var(--border)", background: "var(--bg-panel)", color: "var(--text-muted)" }}>
           <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, fontWeight: 650 }}>{t("messageView.compactionLabel")}</span>
-          {time && <span style={{ marginLeft: "auto", color: "var(--text-dim)", fontSize: 10 }}>{time}</span>}
+          {time && <span title={formatFullTime(message.timestamp, locale)} style={{ marginLeft: "auto", color: "var(--text-dim)", fontSize: 10 }}>{time}</span>}
         </div>
         <div data-selection-scope="message" tabIndex={-1} style={{ padding: "11px 13px 12px" }}>
           <div style={{ color: "var(--text)", fontSize: 15, fontWeight: 700, lineHeight: 1.35 }}>{t("messageView.conversationCompacted")}</div>
@@ -1703,7 +1708,7 @@ function HiddenExtensionView({ message, cwd, onOpenFile, sessionId }: { message:
           </button>
           <div style={{ flex: 1, height: 1, background: "var(--border)", opacity: 0.55 }} />
         </div>
-        {time ? <span style={{ userSelect: "none", marginTop: 2, color: "var(--text-dim)", fontSize: 10, fontVariantNumeric: "tabular-nums", opacity: 0.75 }}>{time}</span> : null}
+        {time ? <span title={formatFullTime(message.timestamp, locale)} style={{ userSelect: "none", marginTop: 2, color: "var(--text-dim)", fontSize: 10, fontVariantNumeric: "tabular-nums", opacity: 0.75 }}>{time}</span> : null}
         {expanded ? (
           <div
             style={{
@@ -1916,7 +1921,7 @@ function CustomMessageView({ message, cwd, onOpenFile, sessionId }: { message: C
           >
             {isIrc && message.customType === "irc:incoming" ? `← ${title}` : title}
           </span>
-          {time && <span style={{ marginLeft: "auto", flexShrink: 0, color: "var(--text-dim)", fontSize: 10 }}>{time}</span>}
+          {time && <span title={formatFullTime(message.timestamp, locale)} style={{ marginLeft: "auto", flexShrink: 0, color: "var(--text-dim)", fontSize: 10 }}>{time}</span>}
         </div>
 
         {contentExpanded ? (
