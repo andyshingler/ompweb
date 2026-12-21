@@ -1,4 +1,4 @@
-import { closeSync, existsSync, fstatSync, openSync, readSync, statSync, type Stats } from "fs";
+import { closeSync, existsSync, fstatSync, openSync, readFileSync, readSync, statSync, type Stats } from "fs";
 import { normalize as normalizePath } from "path";
 import { getAgentDir } from "./omp/paths";
 import { parseMessageOrigin, type MessageOrigin } from "./message-origin";
@@ -55,6 +55,26 @@ function matchParentSessionId(
   return knownIds.has(parentSession) ? parentSession : undefined;
 }
 
+function sessionFileHasMessageEntry(filePath: string): boolean {
+  try {
+    return readFileSync(filePath, "utf8").includes('"type":"message"');
+  } catch {
+    // Unreadable files are kept visible rather than silently hidden.
+    return true;
+  }
+}
+
+function isHiddenEmptySession(session: OmpSessionInfo): boolean {
+  // omp creates a header-only JSONL whenever it starts in a directory before
+  // any prompt. Hide only sessions with no message entries at all: a stopped,
+  // aborted or errored prompt must stay visible.
+  if (session.status !== undefined && session.status !== "pending" && session.status !== "unknown") return false;
+  if (session.messageCount > 0) return false;
+  if (session.title?.trim()) return false;
+  if (session.firstMessage && session.firstMessage !== "(no messages)" && session.firstMessage.trim()) return false;
+  return !sessionFileHasMessageEntry(session.path);
+}
+
 async function loadAllSessions(): Promise<SessionInfo[]> {
   const ompSessions: OmpSessionInfo[] = await listAllSessionInfos();
   const pathToId = new Map<string, string>();
@@ -99,6 +119,7 @@ async function loadAllSessions(): Promise<SessionInfo[]> {
       projectRoot: project?.projectRoot ?? s.cwd,
       projectKey: projectIdentityKey(project?.projectRoot ?? s.cwd),
       ...(project?.isWorktree && project.branch ? { worktreeBranch: project.branch } : {}),
+      ...(isHiddenEmptySession(s) ? { hiddenEmpty: true } : {}),
     };
   });
 }

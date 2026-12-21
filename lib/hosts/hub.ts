@@ -1240,17 +1240,18 @@ const nullableString = (value: unknown) => value === null || typeof value === "s
 /** A daemon's session-list entry reduced to SessionInfo's fields; null when one has the wrong type. */
 function sessionEntry(value: unknown): SessionInfo | null {
   if (!isRecord(value)) return null;
-  const { path, id, cwd, name, created, modified, lastMessageAt, messageCount, firstMessage, parentSessionId, projectRoot, projectKey, worktreeBranch, scheduledPrompt } = value;
+  const { path, id, cwd, name, created, modified, lastMessageAt, messageCount, firstMessage, parentSessionId, projectRoot, projectKey, worktreeBranch, scheduledPrompt, hiddenEmpty } = value;
   if (
     typeof path !== "string" || typeof id !== "string" || !isValidSessionId(id) || typeof cwd !== "string"
     || typeof created !== "string" || typeof modified !== "string" || typeof firstMessage !== "string"
     || typeof messageCount !== "number" || !Number.isFinite(messageCount)
     || ![name, lastMessageAt, parentSessionId, projectRoot, projectKey, worktreeBranch].every(optionalString)
+    || (hiddenEmpty !== undefined && typeof hiddenEmpty !== "boolean")
   ) return null;
   const scheduled = isRecord(scheduledPrompt) && typeof scheduledPrompt.dueAt === "number" && Number.isFinite(scheduledPrompt.dueAt) && typeof scheduledPrompt.usageReset === "boolean"
     ? { scheduledPrompt: { dueAt: scheduledPrompt.dueAt, usageReset: scheduledPrompt.usageReset } }
     : {};
-  return { path, id, cwd, name, created, modified, lastMessageAt, messageCount, firstMessage, parentSessionId, projectRoot, projectKey, worktreeBranch, ...scheduled } as SessionInfo;
+  return { path, id, cwd, name, created, modified, lastMessageAt, messageCount, firstMessage, parentSessionId, projectRoot, projectKey, worktreeBranch, ...scheduled, ...(hiddenEmpty ? { hiddenEmpty: true } : {}) } as SessionInfo;
 }
 
 /** A daemon's project-registry entry reduced to its known fields; null when one has the wrong type. */

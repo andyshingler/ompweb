@@ -18,9 +18,11 @@ export async function GET(req: Request) {
   try {
     const filterId = new URL(req.url).searchParams.get("id");
 
-    const sessions = await listSessionsAllHosts();
+    const allSessions = await listSessionsAllHosts();
     const runningSessions = getRunningRpcSessions();
     const runningSessionIds = runningSessions.map((s) => s.id);
+    const runningIds = new Set(runningSessionIds);
+    const sessions = allSessions.filter((s) => !s.hiddenEmpty || runningIds.has(s.id));
 
     if (filterId) {
       const matched = sessions.filter((s) => s.id === filterId);

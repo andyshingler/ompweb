@@ -473,6 +473,9 @@ export interface SessionInfo {
   poolId?: string;
   projectId?: string;
   scheduledPrompt?: { dueAt: number; usageReset: boolean };
+  /** Persisted header-only session with no message entries (omp launch stub).
+   *  The session list hides it unless its runtime is active. */
+  hiddenEmpty?: boolean;
 }
 
 /** Metadata for a gzip-compressed session in OMP's archive tree. */
