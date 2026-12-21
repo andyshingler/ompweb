@@ -1484,12 +1484,11 @@ test("a successful shell card exposes its outcome in its accessible name", () =>
   assert.ok(view.getByRole("button", { name: /true.*succeeded/i }));
 });
 
-test("a long text-only user message collapses to a one-line preview", () => {
+test("a long text-only user message collapses to the 300px cap", () => {
   const view = render(React.createElement(MessageView, { message: { role: "user", content: "first line\nsecond line\nthird line\n".repeat(50) } }));
   const bubble = view.container.querySelector(".chat-message-card");
   assert.ok(bubble, "no user bubble rendered");
-  assert.match(bubble.style.maxHeight, /calc\(/, "a long user message must collapse to one line, not the old 300px cap");
-  assert.ok(bubble.style.maxHeight.includes("--chat-user-font-size"), bubble.style.maxHeight);
+  assert.equal(bubble.style.maxHeight, "300px");
 });
 
 test("a user message with images keeps the taller collapsed cap", () => {
