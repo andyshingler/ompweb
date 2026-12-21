@@ -1590,6 +1590,8 @@
   "settingsConfig.providerUsageDesc": "プロバイダーの使用量をサイドバーに表示します（設定の上）。",
   "settingsConfig.chatFontSize": "チャットの文字サイズ",
   "settingsConfig.chatFontSizeDesc": "会話メッセージ、コードブロック、Markdown 出力の文字サイズを調整します。",
+  "settingsConfig.userPromptCollapsedLines": "折りたたんだユーザー入力の行数",
+  "settingsConfig.userPromptCollapsedLinesDesc": "送信したテキストプロンプトを「入力全体を表示」に折りたたむ前に表示する行数。既定は 1 行です。",
   "settingsConfig.fontSizeSmall": "小 (13px)",
   "settingsConfig.fontSizeMedium": "標準 (14px - デフォルト)",
   "settingsConfig.fontSizeLarge": "大 (16px)",

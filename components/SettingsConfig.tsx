@@ -22,6 +22,7 @@ import { useFontSize, type FontSizePreference } from "@/hooks/useFontSize";
 import { useUiScale, type UiScalePreference } from "@/hooks/useUiScale";
 import { useTouchTargets, type TouchTargetsPreference } from "@/hooks/useTouchTargets";
 import { useRecentRunsLimit, type RecentRunsLimitPreset } from "@/hooks/useRecentRunsLimit";
+import { clampUserPromptCollapsedLines, MAX_COLLAPSED_LINES, MIN_COLLAPSED_LINES, useUserPromptCollapsedLines } from "@/hooks/useUserPromptCollapsedLines";
 import { useSpeechSynthesis } from "@/hooks/useSpeechSynthesis";
 import { useNotificationPrefs } from "@/hooks/useNotifications";
 import { NOTIFICATION_TYPES, renderNotification, type NotificationType } from "@/lib/notification-events";
@@ -157,6 +158,7 @@ const SETTING_INDEX: SettingIndexEntry[] = [
   { id: "tts-voice", tab: "general", sectionKey: "settingsConfig.interfaceBehavior", labelKey: "settingsConfig.ttsVoice", descKey: "settingsConfig.ttsVoiceDesc", fallbackSection: "Interface & Behavior", fallbackLabel: "Speech Voice", fallbackDesc: "Select the browser voice for text-to-speech reading.", scope: "UI" },
   { id: "provider-usage", tab: "general", sectionKey: "settingsConfig.interfaceBehavior", labelKey: "settingsConfig.providerUsage", descKey: "settingsConfig.providerUsageDesc", fallbackSection: "Interface & Behavior", fallbackLabel: "Provider usage limits", fallbackDesc: "Show provider usage in the sidebar, above Settings.", scope: "UI" },
   { id: "chat-font-size", tab: "general", sectionKey: "settingsConfig.interfaceBehavior", labelKey: "settingsConfig.chatFontSize", descKey: "settingsConfig.chatFontSizeDesc", fallbackSection: "Interface & Behavior", fallbackLabel: "Chat Font Size", fallbackDesc: "Adjust text size for conversation messages, code blocks, and markdown output.", scope: "UI" },
+  { id: "user-prompt-collapsed-lines", tab: "general", sectionKey: "settingsConfig.interfaceBehavior", labelKey: "settingsConfig.userPromptCollapsedLines", descKey: "settingsConfig.userPromptCollapsedLinesDesc", fallbackSection: "Interface & Behavior", fallbackLabel: "Collapsed User Prompt Lines", fallbackDesc: "Number of lines shown for a sent text prompt before it collapses behind \"Show full input\". Default is 1 line.", scope: "UI" },
   { id: "ui-scale", tab: "general", sectionKey: "settingsConfig.interfaceBehavior", labelKey: "settingsConfig.uiScale", descKey: "settingsConfig.uiScaleDesc", fallbackSection: "Interface & Behavior", fallbackLabel: "Interface Scale", fallbackDesc: "Adjust overall UI zoom and display density across sidebars, dialogs, buttons, and toolbars.", scope: "UI" },
   { id: "touch-targets", tab: "general", sectionKey: "settingsConfig.interfaceBehavior", labelKey: "settingsConfig.touchTargets", descKey: "settingsConfig.touchTargetsDesc", fallbackSection: "Interface & Behavior", fallbackLabel: "Touch Targets", fallbackDesc: "Adjust interactive target sizes for buttons and toolbar controls.", scope: "UI" },
   { id: "message-during-active-run", tab: "general", sectionKey: "settingsConfig.interfaceBehavior", labelKey: "settingsConfig.messageDuringActiveRun", descKey: "settingsConfig.messageDuringActiveRunDesc", fallbackSection: "Interface & Behavior", fallbackLabel: "Message during active run", fallbackDesc: "What composer does on submit while agent runs. Steer interrupts; Queue follow-up delivers after finish.", scope: "UI" },
@@ -1134,6 +1136,11 @@ export function SettingsConfig({ activeTab, toolCallsDefaultCollapsed, onToolCal
   const { fontSize, setFontSize } = useFontSize();
   const { uiScale, setUiScale } = useUiScale();
   const { touchTargets, setTouchTargets } = useTouchTargets();
+  const { lines: userPromptCollapsedLines, setLines: setUserPromptCollapsedLines } = useUserPromptCollapsedLines();
+  const [userPromptLinesInput, setUserPromptLinesInput] = useState(() => String(userPromptCollapsedLines));
+  useEffect(() => {
+    setUserPromptLinesInput(String(userPromptCollapsedLines));
+  }, [userPromptCollapsedLines]);
   const {
     preset: recentRunsPreset,
     customValue: recentRunsCustomValue,
@@ -1590,6 +1597,41 @@ export function SettingsConfig({ activeTab, toolCallsDefaultCollapsed, onToolCal
                         { value: "lg", label: t("settingsConfig.fontSizeLarge") },
                         { value: "xl", label: t("settingsConfig.fontSizeXLarge") },
                       ]}
+                    />
+                  </NativeSetting>
+                  <NativeSetting searchId="user-prompt-collapsed-lines" label={t("settingsConfig.userPromptCollapsedLines")} description={t("settingsConfig.userPromptCollapsedLinesDesc")} scope="UI">
+                    <input
+                      type="number"
+                      min={MIN_COLLAPSED_LINES}
+                      max={MAX_COLLAPSED_LINES}
+                      value={userPromptLinesInput}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setUserPromptLinesInput(raw);
+                        if (raw.trim() === "") return;
+                        const parsed = Number(raw);
+                        if (Number.isFinite(parsed) && parsed >= MIN_COLLAPSED_LINES && parsed <= MAX_COLLAPSED_LINES) {
+                          setUserPromptCollapsedLines(Math.round(parsed));
+                        }
+                      }}
+                      onBlur={() => {
+                        const parsed = Number(userPromptLinesInput);
+                        const next = userPromptLinesInput.trim() !== "" && Number.isFinite(parsed)
+                          ? clampUserPromptCollapsedLines(parsed)
+                          : userPromptCollapsedLines;
+                        setUserPromptCollapsedLines(next);
+                        setUserPromptLinesInput(String(next));
+                      }}
+                      style={{
+                        width: 80,
+                        height: "var(--control-height)",
+                        padding: "0 10px",
+                        border: "1px solid var(--border)",
+                        borderRadius: "var(--radius-control)",
+                        background: "var(--bg)",
+                        color: "var(--text)",
+                        fontSize: "var(--text-sm)",
+                      }}
                     />
                   </NativeSetting>
                   <NativeSetting searchId="recent-runs-limit" label={t("settingsConfig.recentRunsLimit")} description={t("settingsConfig.recentRunsLimitDesc")} scope="UI">

@@ -1635,6 +1635,8 @@
   "settingsConfig.providerUsageDesc": "Show provider usage in the sidebar, above Settings.",
   "settingsConfig.chatFontSize": "Chat Font Size",
   "settingsConfig.chatFontSizeDesc": "Adjust text size for conversation messages, code blocks, and markdown output.",
+  "settingsConfig.userPromptCollapsedLines": "Collapsed User Prompt Lines",
+  "settingsConfig.userPromptCollapsedLinesDesc": "Number of lines shown for a sent text prompt before it collapses behind \"Show full input\". Default is 1 line.",
   "settingsConfig.fontSizeSmall": "Small (13px)",
   "settingsConfig.fontSizeMedium": "Medium (14px - Default)",
   "settingsConfig.fontSizeLarge": "Large (16px)",

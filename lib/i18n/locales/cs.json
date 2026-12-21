@@ -1650,6 +1650,8 @@
   "settingsConfig.providerUsageDesc": "Zobrazit využití poskytovatele v postranním panelu nad Nastavením.",
   "settingsConfig.chatFontSize": "Velikost písma chatu",
   "settingsConfig.chatFontSizeDesc": "Upravit velikost textu zpráv, bloků kódu a výstupu Markdown v konverzaci.",
+  "settingsConfig.userPromptCollapsedLines": "Počet řádků sbaleného vstupu",
+  "settingsConfig.userPromptCollapsedLinesDesc": "Kolik řádků odeslaného textového zadání se zobrazí, než se sbalí pod „Zobrazit celý vstup“. Výchozí je 1 řádek.",
   "settingsConfig.fontSizeSmall": "Malá (13px)",
   "settingsConfig.fontSizeMedium": "Střední (14px – výchozí)",
   "settingsConfig.fontSizeLarge": "Velká (16px)",
