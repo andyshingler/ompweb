@@ -1,12 +1,13 @@
 /**
  * In-app view history for Navigate back / Navigate forward.
  *
- * omp-web deliberately keeps its own stack instead of the browser History
- * API: the app replaces (never pushes) `?session=` URLs, and the mobile
- * back-gesture machinery (`useSidebarHistory` + the popstate bridge) already
- * owns the real history stack. Entries are the main chat views only — a
- * session, or the new-chat composer for a cwd. In-session branches have their
- * own navigator (BranchNavigator) and never appear here.
+ * omp-web keeps its own stack for its in-app back/forward buttons. On desktop
+ * sidebar session switches also push browser-history entries (lib/navigation.ts
+ * + the popstate restore in AppShell); on mobile the back-gesture machinery
+ * (`useSidebarHistory` + the popstate bridge) owns those entries, so switches
+ * replace there. Entries are the main chat views only — a session, or the
+ * new-chat composer for a cwd. In-session branches have their own navigator
+ * (BranchNavigator) and never appear here.
  */
 
 /** One visited view: a session (by id), or the new-chat composer for a cwd. */
