@@ -21,6 +21,10 @@ const router = {
     window.history.replaceState(window.history.state, "", url);
     window.dispatchEvent(new Event(EVENT));
   },
+  push: (url: string) => {
+    window.history.pushState(window.history.state, "", url);
+    window.dispatchEvent(new Event(EVENT));
+  },
 };
 
 export function useRouter() {

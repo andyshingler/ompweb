@@ -1266,6 +1266,9 @@ export function AppShell({ appName }: { appName: string }) {
   const [worktreeCtx, setWorktreeCtx] = useState<WorktreeContext | null>(null);
   // True once the initial ?session= URL param has been resolved (or confirmed absent)
   const [initialSessionRestored, setInitialSessionRestored] = useState<boolean>(() => !initialSessionId);
+  // Session id of an in-flight browser-history push; the URL-update effect
+  // ignores the stale URL until the pushed navigation commits.
+  const pendingNavRef = useRef<string | null>(null);
   // During the initial URL restore the sidebar adopts the restored cwd and
   // notifies us; that first onCwdChange must not bump sessionKey. We store the
   // expected cwd string and only skip when it matches, so a failure to fire
@@ -1369,7 +1372,7 @@ export function AppShell({ appName }: { appName: string }) {
     router.replace("/");
   }, [router, selectedSession, newSessionPoolProject]);
 
-  const handleSelectSession = useCallback((session: SessionInfo, isRestore = false, subagentId?: string) => {
+  const handleSelectSession = useCallback((session: SessionInfo, isRestore = false, subagentId?: string, historyStack: "push" | "replace" = "push") => {
     // Re-picking the already-open session (sidebar double-click, palette
     // re-select, notification click) must not bump sessionKey: that remounts
     // ChatWindow, reconnects SSE, and drops the mid-run streaming view.
@@ -1387,6 +1390,11 @@ export function AppShell({ appName }: { appName: string }) {
       }
       return;
     }
+    // Desktop session switches add a browser-history entry so Back/Forward
+    // walk visited sessions. Mobile keeps replace: the sidebar back-gesture
+    // machinery owns the History API there.
+    const pushHistory = !isRestore && !isMobile && historyStack === "push";
+    if (pushHistory) pendingNavRef.current = session.id;
     setNewSessionCwd(null);
     setNewSessionPoolProject(null);
     setSelectedSession(session);
@@ -1403,9 +1411,11 @@ export function AppShell({ appName }: { appName: string }) {
       // genuine project switch.
       suppressCwdRef.current = session.cwd;
     }
-    // Skip router.replace when restoring from the URL: the param is already correct.
+    // Skip the URL update when restoring from the URL: the param is already correct.
     if (!isRestore) {
-      router.replace(sessionNavigationUrl(session, subagentId));
+      const url = sessionNavigationUrl(session, subagentId);
+      if (pushHistory) router.push(url);
+      else router.replace(url);
     }
   }, [router, isMobile, selectedSession, childId]);
 
@@ -1515,7 +1525,7 @@ export function AppShell({ appName }: { appName: string }) {
       if (session) {
         if (direction === -1) navigationHistory.commitBack();
         else navigationHistory.commitForward();
-        handleSelectSession(session, false, entry.subagentId);
+        handleSelectSession(session, false, entry.subagentId, "replace");
         return;
       }
       if (direction === -1) navigationHistory.dropPeekedBack();
@@ -1532,6 +1542,49 @@ export function AppShell({ appName }: { appName: string }) {
   const handleNavigateForward = useCallback(() => {
     void navigateInHistory(1);
   }, [navigateInHistory]);
+
+  // Browser Back/Forward: after the initial restore, a ?session= URL that
+  // differs from the selected session comes from browser navigation (or the
+  // user editing the address bar). Restore the target without touching the
+  // router; the URL is already correct.
+  useEffect(() => {
+    if (!initialSessionRestored) return;
+    const pendingNavId = pendingNavRef.current;
+    if (pendingNavId !== null) {
+      if (currentNavigation.sessionId === pendingNavId
+        && selectedSession
+        && initialSessionMatches(selectedSession, currentNavigation)) {
+        pendingNavRef.current = null;
+      }
+      return;
+    }
+    if (selectedSession && initialSessionMatches(selectedSession, currentNavigation)) return;
+    if (currentNavigation.requestedCwd) return;
+    if (!currentNavigation.sessionId) {
+      // Browser Back to the bare root returns to the welcome composer for
+      // the current project; an already-empty selection needs no reset.
+      if (selectedSession) {
+        handleNewSession(
+          randomUUID(),
+          selectedSession.cwd ?? activeCwd ?? null,
+          selectedSession.hostId ?? activeHostId,
+          selectedSession.poolId
+            ? workspaceOptions.projects.find((project) => project.poolId === selectedSession.poolId && project.projectId === selectedSession.projectId)
+            : undefined,
+        );
+      }
+      return;
+    }
+    let cancelled = false;
+    void fetchSessionForNavigation(currentNavigation.sessionId, currentNavigation.hostId).then((session) => {
+      if (cancelled || !session || session === "unavailable") return;
+      handleSelectSession(session, true, currentNavigation.subagentId);
+    });
+    return () => { cancelled = true; };
+  }, [
+    currentNavigation, initialSessionRestored, selectedSession, fetchSessionForNavigation,
+    handleNewSession, handleSelectSession, activeCwd, activeHostId, workspaceOptions.projects,
+  ]);
 
   // Tooltip shortcut labels follow the platform (⌘[ vs Alt+←). Computed from
   // navigator after mount state to keep SSR markup stable.
@@ -2063,7 +2116,7 @@ export function AppShell({ appName }: { appName: string }) {
 
   const sidebarHistory = useSidebarHistory({
     active: isMobile && (showChat || Boolean(initialSessionId)),
-    ready: mobileSidebarReady,
+    ready: isMobile && mobileSidebarReady,
     sidebarOpen,
     setSidebarOpen,
     panelOpen: rightPanelIsModal,
